@@ -44,3 +44,5 @@ Portfolio, the personal documents synchronizer, is built on open source projects
 - `Exiftool <https://exiftool.org/index.html#license>`_,
   by `Phil Harvey <https://exiftool.org/index.html#license>`_,
   with `a free license <https://exiftool.org/index.html#license>`_.
+
+- `stb <https://github.com/nothings/stb>`_
