@@ -190,6 +190,8 @@ def build_manifest(dist_dir: Path, base_url: str = "") -> dict:
     android = []
     docs = []
     tree: dict[str, dict[str, dict]] = {}
+    # market -> {"upgrade-<os>": {...}}: an upgrade tool serves every org of its market
+    upgrades: dict[str, dict] = {}
     unmatched = []
 
     for f in sorted(dist_dir.iterdir()):
@@ -218,7 +220,7 @@ def build_manifest(dist_dir: Path, base_url: str = "") -> dict:
 
         upg_m = UPGRADE_RE.match(f.name)
         if upg_m:
-            node = tree.setdefault(upg_m["market"], {}).setdefault(upg_m["org"], {})
+            node = upgrades.setdefault(upg_m["market"], {})
             node[f'upgrade-{UPGRADE_OS[upg_m["ext"].lower()]}'] = {
                 "file": link(f.name), "version": upg_m["version"], **file_meta(f)}
             continue
@@ -246,7 +248,7 @@ def build_manifest(dist_dir: Path, base_url: str = "") -> dict:
 
         unmatched.append(f.name)
 
-    if not android and not docs and not tree:
+    if not android and not docs and not tree and not upgrades:
         print(f"warning: no recognized artifacts found in {dist_dir}", file=sys.stderr)
     for name in unmatched:
         print(f"note: skipped unrecognized file: {name}", file=sys.stderr)
@@ -260,6 +262,7 @@ def build_manifest(dist_dir: Path, base_url: str = "") -> dict:
         "android": android,
         "docs": docs,
         "tree": tree,
+        "upgrades": upgrades,
     }
 
 

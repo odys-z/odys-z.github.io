@@ -12,9 +12,9 @@
  *     COMMUNITY: pmking
  *       [download] Desktop 0.8.0 (stand alone)
  *       [download] Synode 0.8.0 (x64_linux) - with desktop
- *       [download] Synode Upgrade 0.8.3 (Windows) - for an installed Synode
  *     COMMUNITY: some-other-org
  *       [download] Desktop 0.8.0
+ *     [download] Synode Upgrade 0.8.3 (Windows) - for an installed Synode
  *
  * Expects a manifest shaped like:
  * {
@@ -25,9 +25,11 @@
  *       "<org>": {
  *         "desktop": { "file": "...", "version": "..." },
  *         "synode":  { "file": "...", "version": "...", "jre": "..." },
- *         "upgrade-windows": { "file": "...", "version": "..." }
  *       }
  *     }
+ *   },
+ *   "upgrades": {
+ *     "<market>": { "upgrade-windows": { "file": "...", "version": "..." } }
  *   }
  * }
  *
@@ -200,16 +202,18 @@ function buildTree(container, mf, distBaseUrl) {
         }
       }
 
-      // the Synode upgrade tools, last: manifest keys "upgrade-<os>"
-      // const upgradeOs = { "upgrade-windows": "Windows" };
-      // Object.keys(upgradeOs).forEach(key => {
-      //   const upg = node[key];
-      //   if (upg) {
-      //     root.appendChild(rowRule(2));
-      //     root.appendChild(
-      //       resourceRow(T.upgrade(upg.version, upgradeOs[key]), resolveUrl(upg.file), 2, T.upgradeNote));
-      //   }
-      // });
+    });
+
+    // the market's Synode upgrade tools, last: mf.upgrades[market]["upgrade-<os>"]
+    const upgradeOs = { "upgrade-windows": "Windows" };
+    const upgs = (mf.upgrades || {})[market] || {};
+    Object.keys(upgradeOs).forEach(key => {
+      const upg = upgs[key];
+      if (upg) {
+        root.appendChild(rowRule(1));
+        root.appendChild(
+          resourceRow(T.upgrade(upg.version, upgradeOs[key]), resolveUrl(upg.file), 1, T.upgradeNote));
+      }
     });
   });
   container.appendChild(root);
